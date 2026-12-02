@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width" initial-scale="1">
+        <title>
+          GrowDaily.com
+        </title>
+      <link rel="stylesheet" href="DGtracker.css">
+    </head>
+    <body>
+        <header>
+            <h1>GrowDaily</h1>
+            <p1>Track your efforts daily and learn something new😉</p1>
+        </header>
+        <div class="card">
+            <label for="subject">1. Choose a subject: </label>
+            <select id="subject">
+                <option>Programming</option>
+                <option>Python</option>
+                <option>Mathematics</option>
+            </select>
+            <label for="effort">2. Today's effort: <span id="value">50</span>%</lable>
+            <input type="range" id="effort" min="0" max="100" value="50">
+            <button onclick="saveEntry()">Save today's progress</button>
+        </div>
+        <!-- card 2 -->
+         <div class="card">
+            <h3>Average effort</h3>
+            <div class="bar"><div class="fill" id="fill"></div></div>
+            <p id="avg">no entries yet</p>
+            <h3>History</h3>
+            <ul id="history"></ul>
+         </div>
+         <script>
+
+           // Get the elements we need from the page
+           const slider = document.getElementById("effort");
+           const valueText = document.getElementById("value");
+           
+           // Load old entries from the browser's storage (or start with an empty list)
+           let entries = JSON.parse(localStorage.getItem("growdaily")) || [];
+           
+           // Update the % number when the slider moves
+           slider.oninput = function () {
+             valueText.textContent = slider.value;
+            };
+            
+            // Runs when the Save button is clicked
+            function saveEntry() {
+              const entry = {
+                subject: document.getElementById("subject").value,
+                effort: Number(slider.value),
+                date: new Date().toLocaleDateString()
+              };
+              entries.push(entry);                                  // add to the list
+              localStorage.setItem("growdaily", JSON.stringify(entries)); // save in browser
+              showEntries();
+            }
+            
+            // Draw the history list and the average bar
+            function showEntries() {
+              const list = document.getElementById("history");
+              list.innerHTML = "";
+              let total = 0;
+              
+              for (let i = entries.length - 1; i >= 0; i--) {       // newest first
+                const e = entries[i];
+                total += e.effort;
+                list.innerHTML += "<li>" + e.date + " - " + e.subject + ": " + e.effort + "%</li>";
+              }
+              
+              if (entries.length > 0) {
+                const average = Math.round(total / entries.length);
+                document.getElementById("fill").style.width = average + "%";
+                document.getElementById("avg").textContent = average + "% average over " + entries.length + " entries";
+              }
+            }
+            
+            showEntries(); // show saved data when the page opens
+          </script>
+    </body>
+</html>
